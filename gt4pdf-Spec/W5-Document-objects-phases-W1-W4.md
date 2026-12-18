@@ -1,0 +1,138 @@
+`GtPdfwDocumentWriter on: aFileWriter` writes one document. It owns: the page references, the current page (a `GtPdfwPage`), the font
+resources (§W7.4), the image, form and graphics-state registries, the destinations (§W5.6), the outline (§W5.7), the page labels (§W5.8),
+the information (§W5.9), the deferred pages (§W5.10) and the problems (§W12). It answers `labelTextOfPageIndex: anInteger` (the page's
+label as shown, e.g. `ii` or `3`, by `GtPdfwPageLabel>>textOfPageIndex:`; the page number when there are no labels) and
+`destinationPageIndexOf: aName`. Commands reach it only through the PDF target (§W6.3).
+
+### W5.1 Pages (phase W1)
+`GtPdfwPage`: its size (`GtPdfwPageSize`, a value with `width` and `height` in points: `a4` is exactly `5952756/10000` ×
+`8418898/10000` (written 595.2756 × 841.8898), `letter` 612 × 792, `width:height:`), index (1-based), reference, content bytes so far,
+resource names, link annotations. The page object is
+`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 w h] /Resources <<…>> /Contents r >>` plus `/Annots [ … ]` when it has links. `/Resources`
+lists only what the page uses: `/ExtGState << /GS1 r … >>`, `/Font << /F1 r … >>`, `/XObject << /Im1 r /Fm1 r … >>`, in this key order,
+each in first-use order; a page that uses nothing has `/Resources << >>`. An empty page has an empty content stream.
+
+**Resource names**: font names are document-wide (`/F1`, `/F2`, … in the document's first-use order), also inside forms. Image, form and
+graphics-state names are per content stream (a page's or a form's): `/Im1`, `/Fm1`, `/GS1`, … in first-use order within that stream.
+
+### W5.2 Page tree and catalog (phase W1)
+Object 2 is `<< /Type /Pages /Kids [ … ] /Count n >>` with every page reference in order. The catalog is
+`<< /Type /Catalog /Pages 2 0 R >>`, plus, in this order and only when present: `/PageLabels <<…>>`, `/Outlines r` and
+`/PageMode /UseOutlines`, `/Names << /Dests r >>`, then `/Metadata r` and `/OutputIntents [ … ]` (PDF/A-2b, §W5.11). A document without pages raises
+`GtPdfwWriterError`.
+
+**The empty-page fact.** An A4 document with one empty page, written in readable mode, is exactly the 523 bytes given in
+`spec/writer/EXPECTED-FACTS.md` (W1), with its `/ID`.
+
+### W5.3 Graphics states (phase W2)
+Alpha is set through graphics states `<< /Type /ExtGState /ca a >>` (fill) and `<< /Type /ExtGState /CA a >>` (stroke), one object
+per distinct (kind, alpha) used in the document — alpha 1 included, used when the alpha in effect must go back to 1 — with the alpha by
+the real rule. Pharo keeps alpha in 8 bits: `Color red alpha: 0.5` has alpha 127/255 and is written `/ca 0.498`. In PDF the fill alpha
+also applies to images and forms; the state tracker sets fill alpha 1 before drawing them (§W6.4).
+
+### W5.4 Images (phase W4)
+`GtPdfwImage` (abstract): `GtPdfwRasterImage` and `GtPdfwJpegImage`.
+- `GtPdfwRasterImage form: aForm` (32-bit, non-premultiplied ARGB, as `PNGReadWriter` answers), `pngBytes: aByteArray` (read with
+  `PNGReadWriter formFromStream:`) and `rgb: aByteArray width: w height: h` (3 bytes per pixel, rows top to bottom, opaque). Written as
+  `<< /Type /XObject /Subtype /Image /Width w /Height h /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask r /Length n /Filter
+  /FlateDecode >>` with the RGB samples (`/SMask r` only when a pixel is not fully opaque); the soft mask is `<< /Type /XObject /Subtype
+  /Image /Width w /Height h /ColorSpace /DeviceGray /BitsPerComponent 8 /Length n /Filter /FlateDecode >>` with the alpha samples.
+- `GtPdfwJpegImage bytes: aByteArray`: `<< /Type /XObject /Subtype /Image /Width w /Height h /ColorSpace c /BitsPerComponent 8 /Length n
+  /Filter /DCTDecode >>` with the bytes as they are; width, height and component count from the first SOF0–SOF2 marker (fill bytes
+  `16rFF` before a marker are skipped): 1 → `/DeviceGray`, 3 → `/DeviceRGB`. Bytes that are not a JPEG, a JPEG without an SOF0–SOF2
+  frame before its scan, and other component counts raise `GtPdfwUnsupportedImageError`.
+- Identity (a content key, not `==`; a form, §W5.5, is identified by `==`): the MD5 of the image's kind name, width, height and source bytes (the PNG or JPEG bytes, the RGB samples, or the form's
+  `bits asByteArray`). The same picture drawn twice is one object. Figures (§W11.7) give their images the figure-cache key as identity
+  instead (`GtPdfwRasterImage rgb:width:height:identity:`), so no MD5 runs over their samples.
+
+### W5.5 Form XObjects (phase W4)
+`GtPdfwForm bounds: aRectangle commands: aCollection`: reusable content, `<< /Type /XObject /Subtype /Form /BBox [..] /Resources <<…>>
+/Length n >>` and a content stream written by the rules of §W6.4 in its own content-stream resource names (§W5.1). A form may contain
+fills, strokes, text, images and balanced groups, not forms, links or destinations; its commands are checked once, when it is made (§W6.3). A form is identified by identity (`==`). Its commands are
+executed when its first form command executes (their images, graphics states and fonts are first used then, and their font codes
+assigned then); its comment lines carry the 1-based index within the form; the form object is written when that page ends. Vector
+figures (§W11.8) are forms.
+
+### W5.6 Destinations and links (phase W2)
+- A destination is a name (a `String`) defined on the current page at a top y. Defining records `name → (page reference, top)`. Names
+  are unique: a second definition is a problem (`GtPdfwDuplicateDestination`) and keeps the first. At finish the name tree is one object
+  `<< /Names [ (name) [page /XYZ 0 top 0] … ] >>`, names sorted by their UTF-8 bytes.
+- A link is a rectangle in page coordinates (never transformed by an enclosing group) and a target: `GtPdfwUriTarget uri: aString`
+  (`/A << /S /URI /URI (…) >>`) or `GtPdfwDestinationTarget name: aString` (`/Dest (name)`). The annotation is
+  `<< /Type /Annot /Subtype /Link /Rect [x1 y1 x2 y2] /Border [0 0 0] /F 4 /A … >>` or `… /F 4 /Dest (…) >>`. The writer keeps the set of
+  destination names that links and outline items referred to; at finish each one never defined is a problem (`GtPdfwUndefinedDestination`;
+  an outline item's problem has no origin, §W10.6); the annotation or item stays.
+
+### W5.7 Outline (phase W4)
+`GtPdfwOutlineItem` (title, destination name, children), kept in memory (titles and names only) and written at finish. Items are added
+by level: an item of level n becomes the last child of the last item of level n − 1; level 1 items are roots; a skipped level attaches to
+the last available ancestor. Level-1 items are open, all others closed. The outline dictionary is
+`<< /Type /Outlines /First r /Last r /Count n >>` with n = the number of level-1 items plus the visible descendants of open items (in this
+version: their children). Each item: `/Title /Parent /Prev /Next /First /Last /Count /Dest`, in this order, keys absent when they do not
+apply; an item without children has no `/Count`; an open item's `/Count` is the number of its visible descendants; a closed item's is
+minus the number of its children.
+
+### W5.8 Page labels (phase W4)
+`GtPdfwPageLabel` (abstract): `GtPdfwDecimalLabel`, `GtPdfwLowerRomanLabel`, with an optional prefix and a start (default 1). A label
+starts at the next page and holds until the next one; a second label for the same page replaces the first. Written as `/PageLabels
+<< /Nums [ 0 <&lt; /S /r &gt;> 4 <&lt; /S /D &gt;> ] >>` (0-based page indexes; `/S`, then `/P (prefix)` when given, then `/St n` only when not 1).
+When the first label starts after page index 0, the array starts with `0 << /S /D >>`. A document without label commands has no
+`/PageLabels`.
+
+### W5.9 Information (phase W4)
+`GtPdfwDocumentInformation` is a value: `title: aString` (class side) and the options `withTitle:`, `withAuthor:`, `withSubject:`,
+`withKeywords:`, `withCreationDate: aDateAndTime`, `withProducer:` and `withoutProducer` each answer a new information; every entry is
+optional. Without an information
+command a document has no `/Info`. With one, the information dictionary holds the given entries in the order Title, Author, Subject,
+Keywords, CreationDate, then `/Producer (GtPdfw)`, unless
+`withProducer: aString` changed it or `withoutProducer` left it out; the description (§W6.2) does not show the producer. Text strings by §W4.2 rule 6; the date as `D:YYYYMMDDHHmmSS+HH'mm` (or `Z` for
+UTC).
+
+### W5.10 Deferred pages (phase W4)
+`GtPdfwDeferredPagesCommand count: n size: aPageSize content: aDeferredContent` adds n pages whose content is known only at finish (the
+table of contents, §W8.7). The content is an immutable value. At the command, the target reserves and writes the page objects (§W4.5
+item 5) with `/Resources r /Contents r /Annots r`. At finish, before the fonts, the execution asks, for k = 1…n, `aDeferredContent
+commandsForPage: k context: aDeferredContext` — the context answers `destinationPageIndexOf: aName` and `labelTextOfPageIndex:` from the
+document writer; the execution gets it from its target (`aTarget deferredContext`: the PDF target's comes from its document writer, the
+validating target answers `GtPdfwNoDeferredContext`, page index 0, empty label) — and runs for page k a `GtPdfwResumeDeferredPageCommand`
+(made by the execution; its `pageIndex` is the index of that page in the document, description `resume deferred page <page index>`),
+the answered content commands, and an end page. They are recorded and stepped like any other commands (§W6.6), and write the reserved
+content stream, annotation array (`[]` without links) and resource dictionary.
+
+### W5.11 PDF/A-2b
+`GtPdfwPdfA2b`, given to a write mode with `withConformance:` (§W4.4), writes the document as PDF/A-2b (ISO 19005-2, level b: the pages
+look the same in every conforming reader, for archiving). At finish, after the information dictionary and before the catalog
+(§W4.5 item 6), it reserves and writes:
+- the **metadata stream**, kind `Metadata`: `<< /Type /Metadata /Subtype /XML /Length n >>`, not compressed, an XMP packet in UTF-8, one
+  element per line, LF, no LF after the last line: `<?xpacket begin="` with the byte-order mark `16rFEFF` and
+  `" id="W5M0MpCehiHzreSzNTczkc9d"?>`; `<x:xmpmeta xmlns:x="adobe:ns:meta/">`; `<rdf:RDF xmlns:rdf="…">`; one
+  `<rdf:Description rdf:about="" …>` declaring the namespaces `pdfaid`, `dc`, `pdf` and `xmp`; `<pdfaid:part>2</pdfaid:part>`;
+  `<pdfaid:conformance>B</pdfaid:conformance>`; then one property per entry of the information dictionary (§W5.9), in its key order,
+  with the same value: Title `dc:title` and Subject `dc:description` (each in `<rdf:Alt><rdf:li xml:lang="x-default">`), Author
+  `dc:creator` (in `<rdf:Seq><rdf:li>`), Keywords `pdf:Keywords`, CreationDate `xmp:CreateDate` (`YYYY-MM-DDTHH:mm:SS`, then `Z` or the
+  offset as `+HH:mm`), Producer `pdf:Producer`; `&`, `<` and `>` written `&amp;`, `&lt;`, `&gt;`, and CR `&#xD;` (XML end-of-line handling would turn a raw CR into LF); then the closing elements and
+  `<?xpacket end="w"?>`. Without an information command there are no properties;
+- the **output profile**, kind `OutputProfile`: `<< /N 3 /Length n /Filter /FlateDecode >>` with an ICC profile GtPdfw builds,
+  `GtPdfwSrgbProfile new bytes` (2524 bytes): an ICC version 2.1 display profile of sRGB — header with class `mntr`, colour space
+  `RGB `, connection space `XYZ `, the fixed date 2026-01-01 00:00:00, the D50 illuminant; nine tags in this order `desc`
+  (`sRGB IEC61966-2.1`), `cprt`, `wtpt` (D65), `rXYZ`, `gXYZ`, `bXYZ` (the IEC 61966-2-1 primaries adapted to D50 with the Bradford
+  transform), `rTRC`, `gTRC`, `bTRC` (one shared table of 1024 points of the sRGB decoding function, computed with integers so that every
+  platform writes the same bytes); each tag on a four-byte boundary;
+- in the catalog, after every other entry: `/Metadata r` and `/OutputIntents [<< /Type /OutputIntent /S /GTS_PDFA1
+  /OutputConditionIdentifier (sRGB IEC61966-2.1) /RegistryName (http://www.color.org) /Info (sRGB IEC61966-2.1) /DestOutputProfile r >>]`.
+
+PDF/A-2 needs a header version of at most 1.7 and an `/ID`: a mode with `GtPdfwPdfA2b` and the header version `2.0` or
+`GtPdfwNoDocumentId`, in either order of the options, raises `GtPdfwWriterError`. Information text with a character XML cannot hold
+(anything but tab, LF, CR, `16r20`–`16rD7FF`, `16rE000`–`16rFFFD` and `16r10000`–`16r10FFFF`) raises `GtPdfwWriterError` at finish.
+
+Everything else GtPdfw writes already meets the rules of PDF/A-2b: every font embedded (`FontFile2`, `/CIDToGIDMap`, `Adobe Identity`
+with Identity-H), DeviceRGB and DeviceGray under the sRGB output intent, constant alpha and soft masks (allowed in PDF/A-2), graphics
+states with only `ca` and `CA`, link annotations printable (`/F 4`) with URI actions only, the binary header comment and the `/ID`.
+Two rules depend on the commands: a character without a glyph shown as `.notdef`, which PDF/A forbids, is still recorded as a problem
+(§W7.3; in a vector figure such a run makes the figure raster, §W11.8) — use a substitute policy where conformance matters — and graphics states may nest at most 28 deep: a group, an image or a form
+command that goes deeper (counting the `q` around each image and form, and, where a form is drawn, the deepest nesting of its own
+commands, `GtPdfwForm>>nestingDepth`) records a `GtPdfwNestingTooDeep` problem with the depth (§W12); the conformance decides
+(`allowsNestingDepth:`), so without one nothing is recorded.
+The PDF/A limit of 32,767 bytes per string is not checked (one text command of more than 16,383 characters would exceed it).
+`spec/writer/check/check_pdfa.py` checks these rules on a written file, with the profile rebuilt independently.
+

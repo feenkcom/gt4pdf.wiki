@@ -1,0 +1,154 @@
+"Range" = `GtPdfiByteRange` (source + start + stop, 0-based, stop exclusive). Null objects are listed with their family.
+
+### 5.1 Bytes
+- `GtPdfiByteSource` (abstract): `GtPdfiFile` (the PDF bytes and name), `GtPdfiDecodedStream` (decoded bytes of one stream object),
+  `GtPdfiEncodedImageData` (the bytes of an image stream after the filters before its image filter, still encoded in that filter, with
+  the filter and its decode parameters; §6 rule 5).
+- `GtPdfiByteRange`; null object `GtPdfiNoRange`.
+
+### 5.2 As-written layer (§6)
+- `GtPdfiScanner` → `GtPdfiScan` (header version — a `GtPdfiVersion` with major and minor — or `GtPdfiNoVersion`, revisions,
+  segments in file order, scanned object table, findings).
+- `GtPdfiRevision` (index, range, its objects, its xref sections — usually one, two with a `/XRefStm` hybrid —, its trailer, its
+  `startxref`, its `%%EOF`; the last three may be `GtPdfiNoTrailer`, `GtPdfiNoStartxref`, `GtPdfiNoEof`). `GtPdfiTrailer` wraps a
+  trailer dictionary and its range: the dictionary of a trailer segment, or — in a revision without a trailer segment that has an xref
+  stream (f6, f9) — the xref stream's dictionary with the range of that object segment. Only a revision with neither has `GtPdfiNoTrailer`.
+  The first revision of a linearized file (§6 rule 8) has two trailers: its trailer is the first-page trailer, which holds the document
+  trailer's entries (the main trailer has only `/Size`, ISO 32000-1 Annex F), and its `%%EOF` is the last one of the revision (f13).
+  `GtPdfiScan>>isLinearized` answers whether the file is linearized.
+- Segments (abstract `GtPdfiSegment`, each with a range): `GtPdfiHeaderSegment`, `GtPdfiObjectSegment`, `GtPdfiXrefTableSegment`,
+  `GtPdfiTrailerSegment`, `GtPdfiStartxrefSegment`, `GtPdfiEofSegment`, `GtPdfiWhitespaceSegment`, `GtPdfiUnrecognizedSegment`.
+- `GtPdfiXrefSection` (abstract): `GtPdfiXrefTable`, `GtPdfiXrefStream`. Entries (abstract `GtPdfiXrefEntry`): `GtPdfiInUseXrefEntry`
+  (declared offset), `GtPdfiFreeXrefEntry`, `GtPdfiCompressedXrefEntry` (object stream number, index).
+  Each entry answers what it points at: an in-use entry the object segment at its offset, a compressed entry the object found in
+  that object stream at that index (an indirect object, not a segment), or `GtPdfiNoTarget`.
+- `GtPdfiObjectParser`: parses COS syntax into values with ranges.
+- `GtPdfiStreamDecoder` and the filter chain of a stream (§6 rule 5): `GtPdfiStreamFilter` (abstract) with `GtPdfiNoFilter` (the end
+  of a chain), `GtPdfiUnsupportedFilter`, `GtPdfiUnresolvedFilter` (a reference that names no object), `GtPdfiDecodingFilter` (abstract: `GtPdfiAsciiHexFilter`, `GtPdfiAscii85Filter`,
+  `GtPdfiRunLengthFilter`, and `GtPdfiFlateFilter` and `GtPdfiLzwFilter` under the abstract `GtPdfiPredictedFilter`) and
+  `GtPdfiImageFilter` (abstract: `GtPdfiDctFilter`, `GtPdfiCcittFaxFilter`, `GtPdfiJpxFilter`, `GtPdfiJbig2Filter`); predictors
+  `GtPdfiPredictor` (abstract) with `GtPdfiNoPredictor`, `GtPdfiUnsupportedPredictor`, `GtPdfiInvalidPredictor`, and `GtPdfiTiffPredictor` and
+  `GtPdfiPngPredictor` under the abstract `GtPdfiRowPredictor`. A filter that meets malformed data signals `GtPdfiFilterError`,
+  which the filter itself turns into a `GtPdfiDecodeFailedStream`; a problem that a filter works around (an unknown PNG row type, a single final ASCII85 digit; a filter signals it as the resumable notification `GtPdfiFilterProblem`) stays with the decoded data (`problems`) and is reported as a finding.
+
+### 5.3 Values and objects (shared by both layers)
+- `GtPdfiValue` (abstract): `GtPdfiNull`, `GtPdfiBoolean`, `GtPdfiInteger`, `GtPdfiReal`, `GtPdfiName`, `GtPdfiString`
+  (subclasses `GtPdfiLiteralString`, `GtPdfiHexString` — the scan knows the form; backend values are plain `GtPdfiString`),
+  `GtPdfiArray`, `GtPdfiDictionary` (ordered key/value pairs; lookup by key), `GtPdfiReference` (number, generation; backend
+  references have generation 0).
+- `GtPdfiIndirectObject` (number, generation, value, range, owning revision or `GtPdfiNoRevision`, location).
+  Locations: `GtPdfiFileLocation` (offset in the file) and `GtPdfiObjectStreamLocation` (object stream number, index); `GtPdfiNoLocation` for backend-only objects.
+- `GtPdfiStream`: the value of a stream object (a `GtPdfiValue` subclass holding its dictionary, its raw bytes, and its decoded bytes as
+  `GtPdfiDecodedStream`, `GtPdfiEncodedImageData`, or `GtPdfiUndecodedStream` with the reason, §6 rule 5). A stream is always the value of a `GtPdfiIndirectObject`.
+- `GtPdfiObjectTable` (number → object; `resolve:` answers the object or `GtPdfiMissingObject`; `referrersOf:`).
+- **How references resolve** (no re-binding after construction): every value knows its **owner** — the indirect object it is part of,
+  or the trailer it is part of — and every owner knows its table. Owners from the scan (scanned objects of every revision, scan
+  trailers) use the scan's effective scanned table (§6.10); the scanner builds that table at the end of the scan and gives it to them.
+  Owners of the document (the objects of the effective table, §5.5, which are new `GtPdfiIndirectObject`s, and the dump trailer) use
+  the document's effective table. A reference resolves in its owner's table; views open the referenced object and list referrers
+  through it. Queries across the document (e.g. the pages using a font) are answered by `GtPdfiDocument`.
+
+### 5.4 Backend layer (phase 1, including everything the dump contains)
+- `GtPdfiBackend` (abstract): `GtPdfiMutoolBackend`, `GtPdfiDumpBackend`, `GtPdfiNoBackend`.
+- `GtPdfiDumpSource` (abstract): `GtPdfiDirectoryDumpSource`, `GtPdfiInMemoryDumpSource`. `GtPdfiDumpReader`, `GtPdfiDumpFormatError`.
+- `GtPdfiDump` (manifest facts, backend object table, page dumps, run record); `GtPdfiRunRecord` / `GtPdfiNoRunRecord`.
+- `GtPdfiPageDump` (number, objectNum, bounds, userToDevice, raster, source dumps) and `GtPdfiFailedPageDump` (a page in `failedPages`);
+  `GtPdfiSourceDump` (kind as data, objectNum, annotsIndex or none, annotationType, appearanceObjectNum or none, operatorNames, events).
+- Events (one class per schema event kind, holding exactly the schema fields; the schema's `marker` kind is split into
+  `GtPdfiPopClipEvent` and `GtPdfiStructureMarkerEvent`, so 11 classes for 10 kinds): `GtPdfiFillPathEvent`, `GtPdfiStrokePathEvent`,
+  `GtPdfiClipPathEvent`, `GtPdfiClipStrokePathEvent`, `GtPdfiTextEvent`, `GtPdfiImageEvent`, `GtPdfiImageMaskEvent`,
+  `GtPdfiClipImageMaskEvent`, `GtPdfiShadingEvent`, `GtPdfiPopClipEvent`, `GtPdfiStructureMarkerEvent` (all other markers; marker
+  name kept as data). Text modes as classes: `GtPdfiFillTextMode`, `GtPdfiStrokeTextMode`, `GtPdfiClipTextMode`,
+  `GtPdfiClipStrokeTextMode`, `GtPdfiInvisibleTextMode`. `GtPdfiGlyph` and its subclass `GtPdfiCharacterContinuation` (a glyph with gid −1, §7.5), `GtPdfiPath` (segments).
+- `GtPdfiRaster` (PNG bytes, scale, size; answers a `Form` via `PNGReadWriter formFromStream:` each time it is asked) / `GtPdfiNoRaster`.
+  The phase-1 Raster view of a page uses the raster of its page dump.
+
+### 5.5 Document structure
+- `GtPdfiDocument` (file, scan, dump or `GtPdfiNoDump`, effective object table, pages, findings).
+- **Effective object table**: with a backend layer, one entry per backend object (entries of kind `missing` are not objects), whose
+  value is the backend value and whose range, revision and location come from the scanned object with the same number in the
+  effective scanned table (§6.10) — or null objects when the scan has no such object. An object present in only one of the two
+  tables gives `GtPdfiObjectMismatchFinding`. Without a backend layer, the effective table is the effective scanned table.
+  Stream decoded bytes come from the backend when it has them, otherwise from the scan (§6.5). Ranges of objects that live in an object
+  stream point into the scan's `GtPdfiDecodedStream` of that object stream (f6), even when the effective value of the object stream
+  itself comes from the backend.
+- **Trailer and pages**: with a backend layer, the trailer is the manifest trailer and the pages are the manifest pages in order — page N
+  is the manifest's `pages[N-1].file` (`pages/NNNN.json`), its object is that file's `objectNum`. Without a backend layer, the trailer is the trailer of the last revision (the
+  xref stream dictionary when that revision uses one; `/Prev` trailers are not merged) and the pages are found by walking `/Root /Pages
+  /Kids` depth-first in the effective table. The "Object tree" view starts at that trailer. A page in `failedPages` is a `GtPdfiPage`
+  whose object is the page found at that index by the page-tree walk (or `GtPdfiMissingObject`), with no sources and a `GtPdfiBackendFailedFinding`.
+- **Inheritable page attributes** (PDF 32000-1 §7.7.3.4): `/Resources`, `/MediaBox`, `/CropBox`, `/Rotate` — a page uses its own value,
+  or the nearest ancestor's in the page tree; `/CropBox` defaults to the media box, `/Rotate` to 0.
+- **Annotations**: the page's annotations are its `/Annots` entries in order, with or without a backend layer. A reference gives the
+  referenced object (a reference to a missing object gives nothing); a dictionary written directly in the array gives a
+  `GtPdfiDirectAnnotation`, which has no object of its own: its object is the page's and its range is the dictionary's (f17); other
+  values give nothing. Each annotation knows its position in `/Annots` (`annotsIndex`). MuPDF does not report every annotation (it
+  lists no links, f14), so the dump only adds what it rendered: an annotation with the `annotsIndex` of an `annotation` or `widget`
+  source of the page dump takes its kind and appearance from that source (`appearanceObjectNum`). Any other annotation has the kind
+  `widget` for `/Subtype /Widget` and `annotation` otherwise, and its appearance is chosen as in §4.1. A page whose dump failed takes its
+  annotations the same way. Each annotation or widget source is rendered with the page's annotation of the same `annotsIndex` (§7.5).
+- `GtPdfiPage` (number, object, boxes as `GtPdfiRect`s, rotation, resources, annotations, page dump, rendering or `GtPdfiNoRendering`;
+  content sources from phase 2).
+- `GtPdfiResources` (fonts, XObjects, ExtGStates, colour spaces, patterns, shadings, properties); it knows which page-tree node supplied
+  the `/Resources` dictionary (PDF inherits it as a whole, not entry by entry).
+- Fonts: `GtPdfiFont` (abstract) → `GtPdfiSimpleFont` (`/Subtype` Type1, TrueType, MMType1, Type3 kept as data), `GtPdfiType0Font`,
+  `GtPdfiCIDFont` (a descendant font of a Type0 font, `/Subtype` CIDFontType0 or CIDFontType2 kept as data; a Type0 font knows its
+  descendant); null object `GtPdfiMissingFont`. In phase 2 simple and Type0 fonts answer their `GtPdfiCodespace` (§7.3); a Type0
+  font takes its widths (`/W`, `/DW`) from its descendant; a CIDFont is never used directly by `Tf`. Every font also answers its
+  text map (§7.8).
+- XObjects: `GtPdfiImageXObject`, `GtPdfiFormXObject`; null object `GtPdfiMissingXObject`.
+- `GtPdfiAnnotation` (object, dictionary, annotsIndex, subtype as data, flags, rect, appearance `GtPdfiFormXObject` or
+  `GtPdfiNoAppearance`, `isHidden`) and its subclass `GtPdfiDirectAnnotation` (a dictionary written directly in `/Annots`).
+- Geometry values (phase 1): `GtPdfiRect`, `GtPdfiMatrix`, `GtPdfiPoint` (or Pharo `Point`, your choice).
+
+### 5.6 Content (phase 2)
+- `GtPdfiContentSource` (abstract): `GtPdfiPageContents`, `GtPdfiFormContents`, `GtPdfiAppearanceContents`.
+  Each has decoded bytes, resources, operations, block tree.
+- `GtPdfiContentTokenizer`; `GtPdfiOperation` (index, operator, operands as `GtPdfiValue`s, range, source). From phase 5 on, every
+  operation is an instance of the operation type its operator names (§14.2); `GtPdfiOperation` stays the superclass of all of them and
+  the class of the generic operations.
+- Operators (§7.2): abstract `GtPdfiOperator` with one subclass per family; `GtPdfiUnknownOperator` for tokens not in the vocabulary.
+- Blocks: `GtPdfiBlock` (abstract) → `GtPdfiSaveBlock` (q…Q), `GtPdfiTextBlock` (BT…ET), `GtPdfiMarkedContentBlock` (BMC/BDC…EMC),
+  `GtPdfiCompatibilityBlock` (BX…EX); `GtPdfiFormInvocation` (a `Do` of a form: the operation plus the nested `GtPdfiFormContents`).
+  Blocks must nest. A closer that does not match the innermost open block (e.g. `EMC` inside `q` in `BDC q EMC Q`), or that has no open
+  block at all, stays a plain operation in the tree; blocks still open at the end of a source are closed there. **Balance is checked
+  per kind** (PDF 32000-1 §8.4.2, §9.4.1, §14.6), apart from the tree: a closer closes the most recent open opener of its own kind (`Q`
+  a `q`, `ET` a `BT`, `EMC` a `BMC` or `BDC`, `EX` a `BX`), so kinds may interleave: `BDC q EMC Q` is balanced (real files interleave
+  marked content and `q`…`Q` thousands of times). A source with closers that find no open opener of their kind, with a `BT` inside an open `BT` (text objects do not nest, §9.4.1), or with openers left
+  open at the end, raises one `GtPdfiUnbalancedBlockFinding` with their count, subject the first of them in operation order (in
+  `BDC q EMC Q Q EMC`, the second `Q`). Form invocations nest at most 10 levels deep: a deeper `Do` (e.g. a form that invokes
+  itself) is not expanded and raises `GtPdfiUnsupportedFeatureFinding`. A `Do` that names a missing XObject raises
+  `GtPdfiUnresolvedResourceFinding` here.
+- `GtPdfiCodespace`; `GtPdfiGraphicsState` and `GtPdfiContentInterpreter` (§7.4).
+
+### 5.7 Rendering and attribution (phase 3)
+The events, glyphs, paths and rasters already exist from phase 1 (§5.4); phase 3 relates them to operations.
+- `GtPdfiRendering` (page, backend name and version, raster of the page dump, source renderings).
+- `GtPdfiSourceRendering` (its `GtPdfiSourceDump`, the content source or annotation, the attribution).
+- `GtPdfiUnitKind` (value object compared by equality, holding one name from the fixed set `fillPath`, `strokePath`, `clipPath`,
+  `clipStrokePath`, `glyph:fill`, `glyph:stroke`, `glyph:clip`, `glyph:clipStroke`, `glyph:invisible`, `image`, `imageMask`,
+  `clipImageMask`, `shading`, `popClip`; one class-side constructor per name), `GtPdfiExpectedUnit` (kind, owner), `GtPdfiActualUnit` (kind, event, glyph or none),
+  `GtPdfiAttribution` (matched pairs, unattributed actual units, unrendered expected units).
+- Owners: a `GtPdfiOperation`, or a `GtPdfiContentSource` (page crop clip, appearance invocation, unbalanced `q`); `GtPdfiNoOwner` for unattributed units.
+- `GtPdfiArea` (union of rects in device space) and `GtPdfiNoArea` — used here for unit areas (§7.7) and in phase 4.
+- `GtPdfiPointQuery` (the answer to "what is at this point": owners of units whose area contains it, topmost — last drawn — first).
+
+### 5.8 Diff (phase 4)
+- `GtPdfiDocumentDiff` (documents, noise rules, object diff, page diffs).
+- `GtPdfiNoiseRule` (abstract) with one subclass per rule in §8.1; `GtPdfiNoiseRule defaultRules`.
+- `GtPdfiObjectDiff` with `GtPdfiPathDifference` entries (path, `GtPdfiAddedValue`/`GtPdfiRemovedValue`/`GtPdfiChangedValue`).
+- `GtPdfiPageDiff`; `GtPdfiMissingPageDiff` when a page exists on one side only.
+- `GtPdfiContentDiff` with block changes: `GtPdfiSameBlock`, `GtPdfiMovedBlock`, `GtPdfiDeletedBlock`, `GtPdfiInsertedBlock`,
+  `GtPdfiChangedBlock` (with operation changes `GtPdfiSameOperation`, `GtPdfiDeletedOperation`, `GtPdfiInsertedOperation`, `GtPdfiChangedOperation`).
+- `GtPdfiPixelDiff` (differing cells) and `GtPdfiNoPixelDiff`.
+
+### 5.10 Operation types and typed changes (phase 5)
+The classes of §14: the operation types of §14.2; `GtPdfiShownCharacter`; the typed changes `GtPdfiChangedTextShowingOperation`,
+`GtPdfiChangedTextPositioningOperation`, `GtPdfiChangedColorOperation`, `GtPdfiChangedFontOperation`; `GtPdfiCharacterChange`;
+`GtPdfiChangeCategory`; the null object `GtPdfiNoBlock` (new) and `GtPdfiNoFormInvocation` (exists since phase 3, D-028; phase 5 gives
+it the explanatory view of §14.4 and uses it also for image and missing-XObject `Do`s, D-047).
+
+### 5.9 Findings (§9)
+- `GtPdfiFinding` (abstract: severity, subject object, range or `GtPdfiNoRange`, description) and one subclass per catalog entry.
+- Severities as classes: `GtPdfiError`, `GtPdfiWarning`, `GtPdfiInfo`.
+

@@ -1,0 +1,72 @@
+### 0.1 Scope and phases
+§C0.1 applies. The work has seven phases (§12). Phase 5 (operation types and typed changes, §14) was added after phases 1–4 had been
+implemented: it starts from that implementation. Phase 6 (the documentation database, §15) starts from the phase-5 implementation and
+documents it; it changes no model code. Phase 7 implements the two sections marked "phase 7", text from fonts (§7.8) and memory (§7.9),
+on top of phase 6. A phase agent that continues earlier work reads `PROGRESS.md` and `DECISIONS.md` (§0.5, §0.6) and the existing GtPdfi
+code first.
+
+### 0.2 What is fixed and what you decide
+§C0.2 applies. Fixed (do not change, do not extend):
+- the dump format: `gtpdfi-dump.schema.json` (§4);
+- the public classes listed in §5, their names and responsibilities;
+- the rules in §6 (byte scan), §7 (content and attribution), §8 (diff), the findings catalog in §9, the views in §10, the operation types,
+  effect operations, typed changes, categories and their views in §14;
+- the examples and facts in §11 and `fixtures/EXPECTED-FACTS.md`.
+
+You decide:
+- method names and internal structure, beyond the entry points named here;
+- private helper classes, if they are prefixed `GtPdfi` and listed in your phase report — this includes null objects
+  (`GtPdfiNo…`, `GtPdfiMissing…`) for absent values that §5 does not name;
+- the JavaScript of the mutool extractor (§4.3), as long as its output conforms to the schema and passes the examples;
+- the visual details of views (colours, layout), within §10.
+
+### 0.3 When to stop and ask
+§C0.3 applies. For GtPdfi the facts files are `fixtures/EXPECTED-FACTS.md`, the corpus facts (`corpus/corpus-facts.json`,
+`corpus/pair-facts.json`) and the facts files of additional instructions (§0.4); also stop when the schema cannot express something you
+need. Never "fix" a fact or the schema to make your code pass.
+
+### 0.4 Files you are given (the `spec/` folder of the gt4pdf repository)
+| File | What it is | Normative? |
+|---|---|---|
+| `COMMON.md` | the rules both parts share | yes |
+| `INSTRUCTIONS.md` | this document | yes |
+| `gtpdfi-dump.schema.json` | the dump format (JSON Schema 2020-12 subset) | yes |
+| `text-encodings.json` | the texts of the codes of the three base encodings and of the glyph names of the standard Latin character set (§7.8) | yes |
+| `fixtures/EXPECTED-FACTS.md` | expected facts for the fixtures and the corpus | yes |
+| `fixtures/<name>/source.pdf`, `fixtures/<name>/dump/` | 26 fixture PDFs (f1–f22; f7, f8, f11 and f22 are pairs; f11 is used from phase 5 on; f12–f22 were added after phase 5, §11.2) and their mutool dumps (raster scale 0) | yes |
+| `corpus/` | the corpus (§11.2): its PDFs, `corpus-facts.json` (per-document and per-page facts), `pair-facts.json` (facts of the diff pairs), `COVERAGE.md` (which rules each document exercises) and `make_corpus.py` (the generator). 22 PDFs, all in `corpus-facts.json`: `c01`–`c14` and the 4 diff pairs `p1`–`p4` | yes (PDFs and facts) |
+| `check_validator_rejects.py` | the 13 rejection cases your reader must reject, each with the exact expected path | yes (cases and paths) |
+| `validate_dump.py` | strict validator: the reference for every check and path rule of your reader | reference |
+| `reference/dump-poc.js` | working proof-of-concept extractor for mutool 1.25.0 | no — you may start from it |
+| `reference/run_extractor.py` | reference runner: directories, version probe, fallback, `run.json` | no |
+| `reference/anatomy.py` (§6), `attribute.py` (§7.5), `text.py` (§7.8), `crosscheck.py` (§7.6), `diffcheck.py` (§8.4), `objectdiff.py` (§8.2), `pixeldiff.py` (§8.4.5), `optypes.py` (§14: types, effect operations, categories) | reference implementations that produced the facts | no — read them when a rule is unclear; the prose wins if they differ, and then tell the user |
+| `make_fixtures.py`, `summarize_dump.py` | tooling that produced the fixtures | no |
+
+`WRITER.md` and `spec/writer/` belong to Part B; GtPdfi does not use them. Do not modify anything in `spec/`. Do not call the Python files
+from the image. The repository's `showcases/` folder holds comparison pairs for people to look at. It is not part of this specification;
+phase 6 documents it (§15.5). The implementation folder of Part A (§C0.4) is `implementation/` in the repository, next to `spec/`, unless
+the message that hands you these instructions names another folder. In phase 6, the image's Lepiter store also writes the documentation
+database into the repository folder `lepiter-gt4pdf/` (§15.2). Additional instructions (§C0.4) may add a package that extends GtPdfi
+(§3), more facts and more examples.
+
+### 0.5 Decision log
+§C0.5 applies, with entries `D-001`, `D-002`, … (the format example there uses Part B's prefix; GtPdfi uses `D-`).
+
+### 0.6 Progress file
+§C0.6 applies; the file's heading is `# GtPdfi progress`.
+
+**Milestones** (in order; one line in the Milestones list each, with one sentence of result and the example counts):
+
+| Phase | Milestones |
+|---|---|
+| 1 | 1.1 Bytes, values and object parser · 1.2 Sequential scan: segments and revisions · 1.3 Scan complete: xref tables and streams, stream decoding, object streams, checks, effective scanned table (`GtPdfiScanExamples` pass) · 1.4 Dump reader (`GtPdfiDumpReaderExamples` pass) · 1.5 Document structure from the fixture dumps (`GtPdfiDocumentExamples` pass) · 1.6 Mutool extractor and runner (`corpusPhase1` passes) · 1.7 Phase-1 views (`GtPdfiViewsExamples` pass) · 1.8 Phase report · 1.9 Views examples restructured to the selective rule of §11.3, and every view that calls another object's view method replaced by a `forward` view (§10) — both done at the start of phase 2 |
+| 2 | 2.1 Tokenizer and operations · 2.2 Operator families, blocks, form invocations · 2.3 Codespace and graphics state · 2.4 Cross-check (`corpusPhase2` passes) · 2.5 Phase-2 views · 2.6 Phase report · 2.7 Rule conformance (done at the start of phase 3): every view that calls another object's view method replaced by a `forward` view (§10; milestone 1.9 did not do it), and operator effects expressed by polymorphism instead of the stored `effect` selector of D-016 (§7.2, §1); all examples still pass |
+| 3 | 3.1 Expected and actual units, alignment · 3.2 Areas and point query · 3.3 Rendered views · 3.4 `corpusPhase3` passes · 3.5 Phase report |
+| 4 | 4.1 Object diff · 4.2 Content diff · 4.3 Pixel diff · 4.4 Diff views · 4.5 `corpusPhase4` passes · 4.6 Phase report |
+| 5 | 5.1 Operation types: every operation has the class of §14.2, all earlier examples still pass · 5.2 Effect operations and effect areas (§14.3) · 5.3 Operation-type views (§14.4) · 5.4 Typed changes and their views (§14.5) · 5.5 Change categories and the diff-view changes (§14.6) · 5.6 Phase-5 examples, view representatives and `corpusPhase5` pass (§14.7) · 5.7 Phase report |
+| 6 | 6.1 Database created, named and registered (§15.2) · 6.2 Every page created with its title, and the start page with every link resolving · 6.3 What gt4pdf shows, Getting started and gt4pdf architecture · 6.4 The pages under the architecture, then Exploring with the views, Examples, fixtures and corpus, and Design decisions, with their live snippets · 6.5 `GtPdfiShowcaseExamples` and the showcase pages (§15.5) · 6.6 The checks of §15.7 pass · 6.7 Phase report |
+| 7 | 7.1 Text maps of the fonts, and the font text of shown characters (§7.8, §14.4) · 7.2 Agreement with MuPDF over the fixtures and the corpus (`GtPdfiTextExamples` pass) · 7.3 Memory walk, parts, measurement and estimate (§7.9, `GtPdfiMemoryExamples` pass) · 7.4 Text-map and memory views (§10) and their view examples · 7.5 Phase report |
+
+### 0.7 Agents
+§C0.7 applies, for phases 1 to 7; the prompt of a phase agent names `COMMON.md` and this document.
+

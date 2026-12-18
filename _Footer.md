@@ -1,0 +1,1 @@
+These pages are generated from the Lepiter databases gt4pdf, gt4pdf Spec of Glamorous Toolkit: a change made here is lost when the wiki is generated again.
