@@ -19,10 +19,40 @@ Every block made from a snippet carries an origin that knows the snippet and its
 ## The fixture database
 The examples build a small database in memory, with pages for the kinds of snippets and text nodes, nested snippets, links inside and outside the export, and a table of contents. Exported without figures, each figure is a placeholder. The Chapters view of the result gives each Lepiter page with its level and its first and last page in the PDF.
 
-![GtPdfwLepiterExamples>>#fixtureExportWithoutFigures](images/Exporting-Lepiter-pages-and-databases-1.png)
+
+| Page | Level | First | Last |
+| --- | --- | --- | --- |
+| GtPdfw fixture | 1 | 2 | 2 |
+| Text nodes | 2 | 3 | 3 |
+| Tables | 3 | 4 | 4 |
+| Code blocks | 2 | 5 | 5 |
+| Annotations | 2 | 6 | 6 |
+| Snippets | 2 | 7 | 7 |
+| Examples | 3 | 8 | 8 |
+| Elements | 3 | 9 | 9 |
+| Pictures | 2 | 10 | 10 |
+| Nesting | 2 | 11 | 11 |
+| Links | 2 | 12 | 12 |
+| Alpha unlisted | 1 | 13 | 13 |
+| Zeta unlisted | 1 | 14 | 14 |
+
 
 ## Problems
 The Problems view of the same result lists what could not be exported exactly, each with the page and the snippet it comes from: snippets and annotations without a PDF form, code that does not exist, and links to pages that are missing or outside the export.
 
-![GtPdfwLepiterExamples>>#fixtureExportWithoutFigures](images/Exporting-Lepiter-pages-and-databases-2.png)
+
+| Problem | Description | Origin |
+| --- | --- | --- |
+| GtPdfwUnsupportedAnnotation | The annotation {{gtTodo is not exported; its source is shown | page "Text nodes", snippet ZwAAAAAAAAAAAAAAAAAAzQ== |
+| GtPdfwUnresolvedCodeReference | The code GtPdfwNoSuchClass does not exist | page "Annotations", snippet ZwAAAAAAAAAAAAAAAAAB9Q== |
+| GtPdfwUnresolvedCodeReference | The code GtPdfwLepiterFixtures\>\>noSuchMethod does not exist | page "Annotations", snippet ZwAAAAAAAAAAAAAAAAAB9w== |
+| GtPdfwUnresolvedCodeReference | The code GtPdfwFigureExamples\>\>noSuchExample does not exist (2 times) | page "Annotations", snippet ZwAAAAAAAAAAAAAAAAAB+Q== |
+| GtPdfwUnsupportedAnnotation | The annotation {{gtChanges:fixture.ombu}} is not exported; its source is shown | page "Annotations", snippet ZwAAAAAAAAAAAAAAAAAB/A== |
+| GtPdfwUnsupportedAnnotation | The annotation {{gtClass:}} is not exported; its source is shown | page "Annotations", snippet ZwAAAAAAAAAAAAAAAAAB/A== |
+| GtPdfwUnsupportedSnippet | A snippet of the class LeUnknownSnippet is not exported; a placeholder stands for it | page "Snippets", snippet ZwAAAAAAAAAAAAAAAAACXg== |
+| GtPdfwUnsupportedSnippet | A snippet of the class LeWordSnippet is not exported; a placeholder stands for it | page "Snippets", snippet ZwAAAAAAAAAAAAAAAAACXw== |
+| GtPdfwUnresolvedPageLink | The link to "No such page" in "GtPdfw fixtures" names no page; its label is shown in gray | page "Links", snippet ZwAAAAAAAAAAAAAAAAAETQ== |
+| GtPdfwPageNotExported | The page "gt4pdf Specification" of "gt4pdf Spec" is linked to but not exported; its label is shown in gray | page "Links", snippet ZwAAAAAAAAAAAAAAAAAETg== |
+| GtPdfwUnresolvedPageLink | The link to "Anything" in "zzzzzzzzzzzzzzzzzzzzzzzzz" names no page; its label is shown in gray | page "Links", snippet ZwAAAAAAAAAAAAAAAAAETg== |
+
 

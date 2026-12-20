@@ -8,11 +8,25 @@ The same page was written with another number precision.
 
 Operand differences of a changed `Td`: the operands differ in the third decimal.
 
-![GtPdfiShowcaseExamples>>#numberPrecisionMovedText](images/Showcase-13-Number-precision-2-vs-4-decimals-1.png)
+
+| Name | A | B | Δ | Meaning |
+| --- | --- | --- | --- | --- |
+| tx | 112.48 | 112.485 | 0.005 | horizontal offset from the start of the current line (text space) |
+| ty | 540 | 540 | 0 | vertical offset from the start of the current line (text space, upwards) |
+
 
 Movement: the line origin in A and in B, a few thousandths of a point apart.
 
-![GtPdfiShowcaseExamples>>#numberPrecisionMovedText](images/Showcase-13-Number-precision-2-vs-4-decimals-2.png)
+
+| Property | Value |
+| --- | --- |
+| Line origin after A | (112.48, 55) (device space) |
+| Line origin after B | (112.485, 55) (device space) |
+| Move (B - A) | (0.005, 0) |
+| Positioned text in A | Opening hours from 1 April |
+| Positioned text in B | Opening hours from 1 April |
+| Same positioned text | true |
+
 
 Without mutool, the changed operations are the same, and the movement is given in user space.
 

@@ -16,11 +16,23 @@ Pixel cells: what a reader would notice, small shifts in line breaks and glyph p
 
 Fonts of A: simple TrueType fonts.
 
-![GtPdfiShowcaseExamples>>#otherWriterDocumentA](images/Showcase-16-Another-writer-3.png)
+
+| Object | Subtype | Base font | Encoding | Embedded | Type0 parent | Pages |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5 | TrueType | SourceSansPro-Regular | /WinAnsiEncoding | true |  | 1 |
+| 8 | TrueType | SourceSansPro-Bold | /WinAnsiEncoding | true |  | 1 |
+
 
 Fonts of B: Type0 fonts with their CID descendants.
 
-![GtPdfiShowcaseExamples>>#otherWriterDocumentB](images/Showcase-16-Another-writer-4.png)
+
+| Object | Subtype | Base font | Encoding | Embedded | Type0 parent | Pages |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | Type0 | Source Sans Pro Bold | /Identity-H | true |  | 1 |
+| 8 | CIDFontType2 | SourceSansPro-Bold | null | true | Type0 font Source Sans Pro Bold (object 3) | 1 |
+| 9 | Type0 | Source Sans Pro Regular | /Identity-H | true |  | 1 |
+| 14 | CIDFontType2 | SourceSansPro-Regular | null | true | Type0 font Source Sans Pro Regular (object 9) | 1 |
+
 
 Without mutool, the object and operation differences remain, but there are no pixel cells.
 

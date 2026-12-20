@@ -23,7 +23,27 @@ GtPdfwExecutionExamples new provenanceOfShapesBytes recordAt: 100
 ## The state tracker
 A state operator is written only when the value in effect changes. The tracker knows the colours, alphas, stroke style and font in effect; the start of a group pushes them and its end pops them. In the shapes page, the fill that follows the red rotated square writes no colour operator, because the end of its group brought the blue back. The execution's Commands view shows the operators each command wrote.
 
-![GtPdfwDrawingExamples>>#shapesStateTracker](images/Scripts-and-commands-1.png)
+
+| Index | Command | Bytes | Operators | Objects |
+| --- | --- | --- | --- | --- |
+| 1 | begin page 595.2756 841.8898 | 1 to: 0 |  |  |
+| 2 | fill rect 72 700 100 50 rgb 0 0 1 | 1 to: 66 | rg re f |  |
+| 3 | fill rect 200 700 100 50 rgb 0 0 1 | 67 to: 125 | re f |  |
+| 4 | group matrix 0.866 0.5 -0.5 0.866 300 300 | 126 to: 205 | q cm |  |
+| 5 | fill rect 0 0 50 50 rgb 1 0 0 | 206 to: 263 | rg re f |  |
+| 6 | end group | 264 to: 279 | Q |  |
+| 7 | fill rect 72 600 100 50 rgb 0 0 1 | 280 to: 336 | re f |  |
+| 8 | group matrix 1 0 0 1 0 0 clip rect 72 400 100 100 | 337 to: 414 | q re W n |  |
+| 9 | fill path 4 segments rgb 0 0 1 | 415 to: 482 | m l l h f |  |
+| 10 | end group | 483 to: 499 | Q |  |
+| 11 | stroke path 3 segments rgb 0 0 0 width 2 dash \[6 3\] 0 | 500 to: 619 | w d m l c S |  |
+| 12 | fill rect 300 600 100 100 rgb 1 0 0 alpha 0.498 | 620 to: 710 | gs rg re f |  |
+| 13 | fill rect 300 450 100 100 rgb 0 0 1 | 711 to: 789 | gs rg re f |  |
+| 14 | link 72 700 100 50 to destination "start" | 790 to: 836 |  |  |
+| 15 | destination "start" top 800 | 837 to: 869 |  |  |
+| 16 | end page | 870 to: 869 |  | 4 Content, 5 ExtGState, 6 ExtGState, 7 Annotation, 3 Page |
+| next | no command |  |  |  |
+
 
 ## Errors and problems
 A command in the wrong place, such as a fill outside a page or the end of a group that was never opened, stops the execution with a [`GtPdfwCommandError`](https://github.com/feenkcom/gt4pdf/blob/main/src/GtPdfw-Model/GtPdfwCommandError.class.st). A fill, a stroke or a clip cannot be made from a path that is empty or that does not begin with a move or a rectangle: that raises a [`GtPdfwWriterError`](https://github.com/feenkcom/gt4pdf/blob/main/src/GtPdfw-Model/GtPdfwWriterError.class.st). Problems are for what the writer can still do with a documented fallback; errors are for misuse.

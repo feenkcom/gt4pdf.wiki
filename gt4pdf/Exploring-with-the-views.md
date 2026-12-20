@@ -12,5 +12,9 @@ Absent things are objects too: a document scanned without a backend has no dump,
 ## From a document to a glyph
 Open the Pages view of a document and choose a page. Its Operations view lists every operation; the `Tj` that shows a word opens with its Text and Characters views, a character opens to its glyph, and the glyph's Geometry gives its matrix and advance. The Rendered view of the `Tj` highlights its glyphs on the page. The way back starts at the page's Rendered view: a click answers a point query, whose owners open the operations that drew there.
 
-![GtPdfiDocumentExamples>>#f2Document](images/Exploring-with-the-views-1.png)
+
+| Page | Raster | Object | Media box | Annotations | Page dump |
+| --- | --- | --- | --- | --- | --- |
+| 1 | ![](images/Exploring-with-the-views-1.png) | 3 | \[0 0 200 200\] | 0 | page dump 1 (object 3, 1 sources) |
+
 

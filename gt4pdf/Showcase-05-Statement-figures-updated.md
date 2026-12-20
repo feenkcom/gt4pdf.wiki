@@ -8,15 +8,20 @@ Each month the same template is filled with the new figures.
 
 Change categories: the cells whose text changed, apart from those that moved.
 
-![GtPdfiShowcaseExamples>>#statementFiguresPageDiff](images/Showcase-05-Statement-figures-updated-1.png)
+
+| Category | Changes |
+| --- | --- |
+| text changed | 17 |
+| text moved | 3 |
+
 
 Move map of an amount that moved to stay right-aligned.
 
-![GtPdfiShowcaseExamples>>#statementFiguresMovedAmount](images/Showcase-05-Statement-figures-updated-2.png)
+![GtPdfiShowcaseExamples>>#statementFiguresMovedAmount](images/Showcase-05-Statement-figures-updated-1.png)
 
 Side by side (operations): one coloured layer per category on both pages.
 
-![GtPdfiShowcaseExamples>>#statementFiguresPageDiff](images/Showcase-05-Statement-figures-updated-3.png)
+![GtPdfiShowcaseExamples>>#statementFiguresPageDiff](images/Showcase-05-Statement-figures-updated-2.png)
 
 Without mutool, the categories are the same, but texts show their codes and the pages have no raster.
 

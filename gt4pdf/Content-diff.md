@@ -6,7 +6,12 @@ A deleted block whose key turns up among the inserted ones is a moved block. A r
 
 Every change answers its area in A and in B, so the Side by side views outline it on both pages. In fixture f7 the two coloured squares are drawn in the opposite order: one block moved, nothing else changed.
 
-![GtPdfiDiffExamples>>#f7ContentDiff](images/Content-diff-1.png)
+
+| Change | A | B | Differing operations |
+| --- | --- | --- | --- |
+| moved | operations 0-4: q 1 0 0 rg 10 10 50 50 re f Q | operations 5-9: q 1 0 0 rg 10 10 50 50 re f Q | 0 |
+| same | operations 5-9: q 0 0 1 rg 100 100 50 50 re f Q | operations 0-4: q 0 0 1 rg 100 100 50 50 re f Q | 0 |
+
 
 Showcase: [Showcase 07: List item removed and renumbered](Showcase-07-List-item-removed-and-renumbered). Next: [Pixel diff](Pixel-diff).
 

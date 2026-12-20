@@ -23,5 +23,24 @@ A document with more than one chapter begins with a table of contents, unless [`
 ## Chapter by chapter
 A flow document builds and lays out a single chapter at a time, and keeps nothing of a chapter once its last command has been taken. While writing, what the document writer keeps grows only by small entries: page references, destinations, outline items, the codes of the characters used, and the offset, digest and kind of each object written. The Retained state view of the streaming example counts them.
 
-![GtPdfwFlowExamples>>#streamingFiveChapters](images/Flow-documents-1.png)
+
+| Kind | Count |
+| --- | --- |
+| objects (offset, MD5, kind) | 58 |
+| page references | 11 |
+| font resources | 2 |
+| font codes | 56 |
+| ExtGState references | 0 |
+| image identities | 0 |
+| images and forms (kind, reference) | 0 |
+| destinations | 20 |
+| destination names linked | 5 |
+| outline items | 15 |
+| page labels | 2 |
+| deferred pages waiting | 0 |
+| problems | 0 |
+| open page: content bytes | 0 |
+| open page: resource names | 0 |
+| open page: link annotations | 0 |
+
 

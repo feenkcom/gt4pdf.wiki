@@ -8,15 +8,30 @@ A reader spots one wrong word and asks for that word alone to be fixed.
 
 Text difference of the changed `Tj`: the characters that differ between the two spellings.
 
-![GtPdfiShowcaseExamples>>#typoFixChangedWord](images/Showcase-04-Typo-fixed-1.png)
+
+```
+A  Please return the keys to the caretkaer by Sunday at 11 am. If you need
+B  Please return the keys to the caretaker by Sunday at 11 am. If you need
+
+deleted   A 36  B     <6b> k U+006B -> none
+inserted  A     B 37  none -> <6b> k U+006B
+```
+
 
 Changed glyphs: only those characters outlined, on both pages at the same scale.
 
-![GtPdfiShowcaseExamples>>#typoFixChangedWord](images/Showcase-04-Typo-fixed-2.png)
+![GtPdfiShowcaseExamples>>#typoFixChangedWord](images/Showcase-04-Typo-fixed-1.png)
 
 Cells side by side: the few cells around the word, in A, in B and as their difference.
 
-![GtPdfiShowcaseExamples>>#typoFixPixelDiff](images/Showcase-04-Typo-fixed-3.png)
+
+| i | j | A | B | Difference | Differing pixels | Largest difference |
+| --- | --- | --- | --- | --- | --- | --- |
+| 12 | 18 | ![](images/Showcase-04-Typo-fixed-2.png) | ![](images/Showcase-04-Typo-fixed-3.png) | ![](images/Showcase-04-Typo-fixed-4.png) | 4 | 169 |
+| 13 | 18 | ![](images/Showcase-04-Typo-fixed-5.png) | ![](images/Showcase-04-Typo-fixed-6.png) | ![](images/Showcase-04-Typo-fixed-7.png) | 4 | 173 |
+| 12 | 19 | ![](images/Showcase-04-Typo-fixed-8.png) | ![](images/Showcase-04-Typo-fixed-9.png) | ![](images/Showcase-04-Typo-fixed-10.png) | 38 | 231 |
+| 13 | 19 | ![](images/Showcase-04-Typo-fixed-11.png) | ![](images/Showcase-04-Typo-fixed-12.png) | ![](images/Showcase-04-Typo-fixed-13.png) | 33 | 227 |
+
 
 Without mutool, the changed `Tj` is still found, but its characters show as codes, and the last view has no pixel diff to show.
 

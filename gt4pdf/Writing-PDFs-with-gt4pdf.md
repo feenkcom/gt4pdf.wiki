@@ -9,7 +9,12 @@ The shapes script fills rectangles, one of them in a rotated group and one trans
 ## A small flow document
 The small book has two chapters. The first one uses most kinds of blocks, and one of its links leads to the second. The Chapters view lists them before anything is laid out.
 
-![GtPdfwFlowExamples>>#smallBook](images/Writing-PDFs-with-gt4pdf-2.png)
+
+| Index | Level | Title | Destination |
+| --- | --- | --- | --- |
+| 1 | 1 | Getting started | "chapter-1" |
+| 2 | 1 | Next | "chapter-2" |
+
 
 ## What can be seen
 Before writing, the commands and blocks can be explored. While writing, the commands run one at a time; each step shows the page so far, what the command added to the file, and the graphics state after it. After writing, each operator leads back to its command, and each command to the block and the Lepiter snippet it came from; the written file opens in the gt4pdf inspector ([What gt4pdf shows](What-gt4pdf-shows)) with the same links. [How a PDF is written](How-a-PDF-is-written) and [Stepping through a PDF](Stepping-through-a-PDF) show this in detail.

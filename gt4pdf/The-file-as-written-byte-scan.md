@@ -7,12 +7,21 @@ Each byte of the file belongs to exactly one segment, and the segments are liste
 ## Revisions
 An incremental update appends objects, a new xref section and a new trailer after the previous end-of-file marker. The scan cuts the file into revisions at those markers. An object number may be defined in several revisions; the latest definition is the one that counts. Fixture f3 is f2 updated once: its second revision replaces the page object and adds a content stream.
 
-![GtPdfiScanExamples>>#f3Scan](images/The-file-as-written-byte-scan-1.png)
+
+| Index | Range | Objects | Xref | startxref | Trailer |
+| --- | --- | --- | --- | --- | --- |
+| 1 | \[0, 654) | 5 | table @472 | startxref \[635, 648) -\> 472 | \<\< /Size 6 /Root 1 0 R \>\> |
+| 2 | \[654, 978) | 2 | table @862 | startxref \[959, 972) -\> 862 | \<\< /Size 7 /Root 1 0 R /Prev 472 \>\> |
+
 
 ## Cross-reference tables and streams
 A classic xref table has one fixed-width row per object. Newer files may instead store their cross-reference data in a compressed xref stream, and keep objects inside object streams. The scan decodes both itself, Flate and PNG predictors included, and an object found inside an object stream gets a range in the decoded bytes of that stream. Fixture f6 has no xref table at all: its xref stream points into an object stream.
 
-![GtPdfiScanExamples>>#f6Scan](images/The-file-as-written-byte-scan-2.png)
+
+| Kind | Offset | Entries | Prev | Revision | Consistent |
+| --- | --- | --- | --- | --- | --- |
+| stream | 375 | 7 | null | 1 | true |
+
 
 ## Checks
 Every entry is compared with the objects the walk actually found. An offset that does not start its object, a `startxref` or `/Prev` that leads to no xref section, xref rows of an unusual width, a stream whose `/Length` does not reach its `endstream`: each becomes a finding with the bytes concerned. The table of objects is built from what was found, not from the offsets, so it stays usable when the offsets are wrong.

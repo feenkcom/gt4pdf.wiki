@@ -12,12 +12,30 @@ A changed text-showing, text-positioning, colour or font operation has a change 
 ## Change categories
 The differing operations of a content diff are grouped into categories named after the type and the kind of change, such as `text changed`, `text moved`, `colour inserted` or `structure inserted`. A category opens to its changes and to both pages with its operations outlined. Fixture f11 changes one operation of nearly every type.
 
-![GtPdfiOperationTypeExamples>>#f11ContentDiff](images/Operation-types-and-change-categories-2.png)
+
+| Category | Changes |
+| --- | --- |
+| graphics state changed | 2 |
+| structure inserted | 2 |
+| text style changed | 2 |
+| colour changed | 1 |
+| colour inserted | 1 |
+| geometry changed | 1 |
+| graphics state deleted | 1 |
+| marked content changed | 1 |
+| placed object changed | 1 |
+| text changed | 1 |
+| text inserted | 1 |
+| text moved | 1 |
+| text position inserted | 1 |
+| text style inserted | 1 |
+| transform changed | 1 |
+
 
 ## Layered pictures
 The Side by side views show every difference at once: both pages scaled together to fit, each kind of difference a coloured layer with its own toggle, and actions that open page A, page B, both pages at full size, or the fitted picture again. The operations view of a content diff gives each category its own layer.
 
-![GtPdfiOperationTypeExamples>>#f11ContentDiff](images/Operation-types-and-change-categories-3.png)
+![GtPdfiOperationTypeExamples>>#f11ContentDiff](images/Operation-types-and-change-categories-2.png)
 
 Showcase: [Showcase 02: Typographic apostrophe](Showcase-02-Typographic-apostrophe). Back to [gt4pdf architecture](gt4pdf-architecture).
 

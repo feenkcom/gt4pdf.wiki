@@ -8,11 +8,24 @@ Different producers exported the page on different days.
 
 Noise rules: the rules that hide the identifier, the dates, the producer and the content of the metadata stream. A diff made with fewer rules shows what each one hides.
 
-![GtPdfiShowcaseExamples>>#metadataOnly](images/Showcase-14-Only-metadata-differs-1.png)
+
+| Not reported | Rule |
+| --- | --- |
+| the trailer /ID | GtPdfiTrailerIdNoiseRule |
+| /CreationDate of the Info dictionary | GtPdfiInfoEntryNoiseRule |
+| /ModDate of the Info dictionary | GtPdfiInfoEntryNoiseRule |
+| /Producer of the Info dictionary | GtPdfiInfoEntryNoiseRule |
+| /Creator of the Info dictionary | GtPdfiInfoEntryNoiseRule |
+| the content of /Type /Metadata streams | GtPdfiMetadataContentNoiseRule |
+
 
 Objects: what remains is the length of the metadata stream, which no noise rule covers.
 
-![GtPdfiShowcaseExamples>>#metadataOnly](images/Showcase-14-Only-metadata-differs-2.png)
+
+| Path | Change | A | B |
+| --- | --- | --- | --- |
+| trailer/Root/Metadata/Length | changed | 781 | 793 |
+
 
 Without mutool, the object diff is the same: it follows the objects the scan found.
 

@@ -6,7 +6,12 @@ Some entries are not followed: `/Parent` and `/P` lead back up the tree, and the
 
 Fixture f3 is f2 after one incremental update. Their object diff shows the `/Prev` entry the update added to the trailer and the larger `/Size`; the content stream the update appended is the content diff's business.
 
-![GtPdfiDiffExamples>>#f2ToF3ObjectDiff](images/Object-diff-1.png)
+
+| Path | Change | A | B |
+| --- | --- | --- | --- |
+| trailer/Prev | added | absent | 472 |
+| trailer/Size | changed | 6 | 7 |
+
 
 Showcase: [Showcase 14: Only metadata differs](Showcase-14-Only-metadata-differs). Next: [Content diff](Content-diff).
 

@@ -42,29 +42,67 @@ Each showcase in one paragraph, with the view that tells most about it: for the 
 
 **[Showcase 10: Re-saved: compressed, with object streams](Showcase-10-Re-saved-compressed-with-object-streams)** Another tool saves the same page compressed, with an object stream and an xref stream: nothing changes on the page, much changes in the file.
 
-![GtPdfiShowcaseExamples>>#resavedCompressed](images/Showcases-at-a-glance-10.png)
+
+| Path | Change | A | B |
+| --- | --- | --- | --- |
+| trailer/DecodeParms | added | absent | \<\< /Predictor 12 /Columns 4 \>\> |
+| trailer/Filter | added | absent | /FlateDecode |
+| trailer/Index | added | absent | \[0 10\] |
+| trailer/Length | added | absent | 41 |
+| trailer/Size | changed | 8 | 10 |
+| trailer/Type | added | absent | /XRef |
+| trailer/W | added | absent | \[1 2 1\] |
+
 
 **[Showcase 11: Kerning: Tj → TJ](Showcase-11-Kerning-Tj-TJ)** A library upgrade replaces each line's `Tj` by a kerned `TJ`; letter pairs move closer by fractions of a point.
 
-![GtPdfiShowcaseExamples>>#kerningTjPageDiff](images/Showcases-at-a-glance-11.png)
+![GtPdfiShowcaseExamples>>#kerningTjPageDiff](images/Showcases-at-a-glance-10.png)
 
 **[Showcase 12: Full font vs subset](Showcase-12-Full-font-vs-subset)** The same text in a fully embedded TrueType font and in a Type0 subset: identical pages, other bytes for every string.
 
-![GtPdfiShowcaseExamples>>#fontSubsetChangedText](images/Showcases-at-a-glance-12.png)
+![GtPdfiShowcaseExamples>>#fontSubsetChangedText](images/Showcases-at-a-glance-11.png)
 
 **[Showcase 13: Number precision: 2 vs 4 decimals](Showcase-13-Number-precision-2-vs-4-decimals)** The same page written with two and with four decimals: text moves by a few thousandths of a point.
 
-![GtPdfiShowcaseExamples>>#numberPrecisionMovedText](images/Showcases-at-a-glance-13.png)
+
+| Name | A | B | Δ | Meaning |
+| --- | --- | --- | --- | --- |
+| tx | 112.48 | 112.485 | 0.005 | horizontal offset from the start of the current line (text space) |
+| ty | 540 | 540 | 0 | vertical offset from the start of the current line (text space, upwards) |
+
 
 **[Showcase 14: Only metadata differs](Showcase-14-Only-metadata-differs)** Two exports of one page differ only in producer, dates, identifier and XMP packet; the noise rules hide nearly all of it.
 
-![GtPdfiShowcaseExamples>>#metadataOnly](images/Showcases-at-a-glance-14.png)
+
+| Not reported | Rule |
+| --- | --- |
+| the trailer /ID | GtPdfiTrailerIdNoiseRule |
+| /CreationDate of the Info dictionary | GtPdfiInfoEntryNoiseRule |
+| /ModDate of the Info dictionary | GtPdfiInfoEntryNoiseRule |
+| /Producer of the Info dictionary | GtPdfiInfoEntryNoiseRule |
+| /Creator of the Info dictionary | GtPdfiInfoEntryNoiseRule |
+| the content of /Type /Metadata streams | GtPdfiMetadataContentNoiseRule |
+
 
 **[Showcase 15: Colour space of black text](Showcase-15-Colour-space-of-black-text)** Black is set in DeviceRGB in A and in DeviceGray and ICCBased colour spaces in B, so the colour operations are replaced.
 
-![GtPdfiShowcaseExamples>>#colourSpacePageDiff](images/Showcases-at-a-glance-15.png)
+
+| Change | Category | A | B |
+| --- | --- | --- | --- |
+| deleted | colour deleted | 1: 0 0 0 rg | none |
+| inserted | colour inserted | none | 1: /CS0 cs |
+| inserted | colour inserted | none | 2: 0 0 0 sc |
+| deleted | colour deleted | 8: 0 0 0 rg | none |
+| inserted | colour inserted | none | 9: 0 g |
+| deleted | colour deleted | 19: 0 0 0 rg | none |
+| inserted | colour inserted | none | 20: 0 g |
+| deleted | colour deleted | 30: 0 0 0 RG | none |
+| inserted | colour inserted | none | 31: 0 G |
+| deleted | colour deleted | 37: 0 0 0 rg | none |
+| inserted | colour inserted | none | 38: 0 g |
+
 
 **[Showcase 16: Another writer](Showcase-16-Another-writer)** Another PDF writer lays out the same notice: nearly every operation differs, yet the pages look alike.
 
-![GtPdfiShowcaseExamples>>#otherWriterPageDiff](images/Showcases-at-a-glance-16.png)
+![GtPdfiShowcaseExamples>>#otherWriterPageDiff](images/Showcases-at-a-glance-12.png)
 

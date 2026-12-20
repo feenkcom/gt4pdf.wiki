@@ -4,7 +4,15 @@ gt4pdf reads every file twice. [`GtPdfiScanner`](https://github.com/feenkcom/gt4
 ## The document
 [`GtPdfiDocument`](https://github.com/feenkcom/gt4pdf/blob/main/src/GtPdfi-Model/GtPdfiDocument.class.st) joins the two readings. Its effective object table takes the value of each object from the backend and its place in the file from the scan, so every object opens at its bytes. Without a backend the scan alone fills the table. Below, the Objects view of fixture f2 lists each object with its kind, size, byte range and revision.
 
-![GtPdfiDocumentExamples>>#f2Document](images/gt4pdf-architecture-1.png)
+
+| Number | Kind | Size | Range | Revision | Value | Referrers |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | dictionary | 48 | \[15, 63) | 1 | \<\< /Type /Catalog /Pages 2 0 R \>\> | 0 |
+| 2 | dictionary | 56 | \[64, 120) | 1 | \<\< /Type /Pages /Kids \[3 0 R\] /Count 1 \>\> | 2 |
+| 3 | dictionary | 125 | \[121, 246) | 1 | \<\< /Type /Page /Parent 2 0 R /MediaBox \[0 0 200 200\] /Resources \<\< /Font \<\< /F1 5 0 R \>\> \>\> /Contents 4 0 R \>\> | 1 |
+| 4 | stream | 127 | \[247, 374) | 1 | \<\< /Length 77 \>\> stream (77 bytes) | 1 |
+| 5 | dictionary | 96 | \[375, 471) | 1 | \<\< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding \>\> | 1 |
+
 
 From that table the document derives its structure (pages, resources, fonts, XObjects, annotations), the operations of every content stream with the graphics state around each of them, the attribution of rendered marks to operations, and the findings of every layer.
 
