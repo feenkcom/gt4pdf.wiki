@@ -29,19 +29,12 @@ When the last filter of an image is a codec (`/DCTDecode`, `/CCITTFaxDecode`, `/
 A content stream opens and closes four kinds of blocks: `q` and `Q`, `BT` and `ET`, `BMC` or `BDC` with `EMC`, and `BX` and `EX`. Each kind is matched on its own, so marked content that ends inside an open `q` raises no finding. A closer with no opener of its kind, or an opener still open at the end, is reported as [`GtPdfiUnbalancedBlockFinding`](https://github.com/feenkcom/gt4pdf/blob/main/src/GtPdfi-Model/GtPdfiUnbalancedBlockFinding.class.st), and so is a `BT` inside an open text object. The first example interleaves two kinds; the second closes each once too often.
 
 
-*Node · Kind*
-
-<ul>
-<li><details><summary>marked content BDC...EMC (operations 0-3, not closed) · block</summary>
-<ul>
-<li><details><summary>save block q...Q (operations 1-3) · block</summary>
-<ul>
-<li>2: EMC · operation (marked content)</li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-</ul>
+<table>
+<tr><th width="260">Node</th><th width="195">Kind</th></tr>
+<tr><td colspan="2"><details><summary><table align="right"><tr><td width="224" valign="top"><b>marked content BDC...EMC (operations 0-3, not closed)</b></td><td width="181" valign="top">block</td></tr></table></summary><table align="right"><tr><td colspan="2"><details><summary><table align="right"><tr><td width="210" valign="top"><b>save block q...Q (operations 1-3)</b></td><td width="167" valign="top">block</td></tr></table></summary><table align="right"><tr><td colspan="2"><table align="right"><tr><td width="196" valign="top">2: EMC</td><td width="153" valign="top">operation (marked content)</td></tr></table></td></tr>
+</table></details></td></tr>
+</table></details></td></tr>
+</table>
 
 
 

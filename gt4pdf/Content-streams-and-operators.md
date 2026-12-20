@@ -25,26 +25,13 @@ Each operator belongs to a family: general and special graphics state, path cons
 `q`…`Q`, `BT`…`ET`, marked-content and compatibility sections nest into a tree of blocks. A closer that does not fit the innermost open block stays a plain operation in the tree. Balance is a separate question, answered for each kind on its own: interleaving marked content with a saved graphics state is common and correct, while a closer with nothing of its kind to close, or a block never closed, yields a finding ([Filters, encoded images and block balance](Filters-encoded-images-and-block-balance)). A `Do` of a form XObject becomes a form invocation holding the form's own operations, expanded to a limited depth so that a form drawing itself cannot loop. The blocks of f2 are a saved graphics state around the rectangle and a text object.
 
 
-*Node · Kind*
-
-<ul>
-<li><details><summary>save block q...Q (operations 0-6) · block</summary>
-<ul>
-<li>1: 1 0 0 rg · operation (colour)</li>
-<li>2: 0 0 1 RG · operation (colour)</li>
-<li>3: 2 w · operation (general graphics state)</li>
-<li>4: 20 20 100 50 re · operation (path construction)</li>
-<li>5: b · operation (path painting)</li>
-</ul>
-</details></li>
-<li><details><summary>text block BT...ET (operations 7-11) · block</summary>
-<ul>
-<li>8: /F1 12 Tf · operation (text state)</li>
-<li>9: 20 150 Td · operation (text positioning)</li>
-<li>10: &lt;4869&gt; Tj · operation (text showing)</li>
-</ul>
-</details></li>
-</ul>
+<table>
+<tr><th width="260">Node</th><th width="255">Kind</th></tr>
+<tr><td colspan="2"><details><summary><table align="right"><tr><td width="224" valign="top"><b>save block q...Q (operations 0-6)</b></td><td width="241" valign="top">block</td></tr></table></summary><table align="right"><tr><td colspan="2"><table align="right"><tr><td width="210" valign="top">1: 1 0 0 rg</td><td width="227" valign="top">operation (colour)</td></tr><tr><td width="210" valign="top">2: 0 0 1 RG</td><td width="227" valign="top">operation (colour)</td></tr><tr><td width="210" valign="top">3: 2 w</td><td width="227" valign="top">operation (general graphics state)</td></tr><tr><td width="210" valign="top">4: 20 20 100 50 re</td><td width="227" valign="top">operation (path construction)</td></tr><tr><td width="210" valign="top">5: b</td><td width="227" valign="top">operation (path painting)</td></tr></table></td></tr>
+</table></details></td></tr>
+<tr><td colspan="2"><details><summary><table align="right"><tr><td width="224" valign="top"><b>text block BT...ET (operations 7-11)</b></td><td width="241" valign="top">block</td></tr></table></summary><table align="right"><tr><td colspan="2"><table align="right"><tr><td width="210" valign="top">8: /F1 12 Tf</td><td width="227" valign="top">operation (text state)</td></tr><tr><td width="210" valign="top">9: 20 150 Td</td><td width="227" valign="top">operation (text positioning)</td></tr><tr><td width="210" valign="top">10: &lt;4869&gt; Tj</td><td width="227" valign="top">operation (text showing)</td></tr></table></td></tr>
+</table></details></td></tr>
+</table>
 
 
 ## Codespace

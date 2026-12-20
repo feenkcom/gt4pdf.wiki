@@ -5,120 +5,45 @@ With a backend, the document has one object for each object the backend reports:
 The pages are those of the backend, in its order; without a backend they come from a walk of the page tree. Resources, media box, crop box and rotation are inherited from the nearest ancestor in the tree that defines them, and a page knows which node supplied its resources. Fixture f5 has one page that draws a form XObject and carries a widget annotation; its object tree opens from the trailer.
 
 
-*Key · Kind · Value*
-
-<ul>
-<li>/Size · integer · 9</li>
-<li><details><summary>/Root · reference · 1 0 R</summary>
-<ul>
-<li>/Type · name · /Catalog</li>
-<li><details><summary>/Pages · reference · 2 0 R</summary>
-<ul>
-<li>/Type · name · /Pages</li>
-<li><details><summary>/Kids · array · [3 0 R]</summary>
-<ul>
-<li><details><summary>[0] · reference · 3 0 R</summary>
-<ul>
-<li>/Type · name · /Page</li>
-<li><details><summary>/Parent · reference · 2 0 R</summary>
-<ul>
-<li>/Type · name · /Pages</li>
-<li>/Kids · array · [3 0 R]</li>
-<li>/Count · integer · 1</li>
-</ul>
-</details></li>
-<li><details><summary>/MediaBox · array · [0 0 200 200]</summary>
-<ul>
-<li>[0] · integer · 0</li>
-<li>[1] · integer · 0</li>
-<li>[2] · integer · 200</li>
-<li>[3] · integer · 200</li>
-</ul>
-</details></li>
-<li><details><summary>/Resources · dictionary · &lt;&lt; /XObject &lt;&lt; /Fm1 6 0 R &gt;&gt; &gt;&gt;</summary>
-<ul>
-<li>/XObject · dictionary · &lt;&lt; /Fm1 6 0 R &gt;&gt;</li>
-</ul>
-</details></li>
-<li><details><summary>/Contents · reference · 4 0 R</summary>
-<ul>
-<li>/Length · integer · 30</li>
-</ul>
-</details></li>
-<li><details><summary>/Annots · array · [7 0 R]</summary>
-<ul>
-<li>[0] · reference · 7 0 R</li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-<li>/Count · integer · 1</li>
-</ul>
-</details></li>
-<li><details><summary>/AcroForm · dictionary · &lt;&lt; /Fields [7 0 R] /DA &lt;2f463120313020546620302067&gt; /DR &lt;&lt; /Font &lt;&lt; /F1 5 0 R &gt;&gt; &gt;&gt; &gt;&gt;</summary>
-<ul>
-<li><details><summary>/Fields · array · [7 0 R]</summary>
-<ul>
-<li><details><summary>[0] · reference · 7 0 R</summary>
-<ul>
-<li>/Type · name · /Annot</li>
-<li>/Subtype · name · /Widget</li>
-<li>/FT · name · /Tx</li>
-<li>/T · string · &lt;6e616d65&gt;</li>
-<li>/V · string · &lt;416e6e&gt;</li>
-<li><details><summary>/Rect · array · [20 20 100 40]</summary>
-<ul>
-<li>[0] · integer · 20</li>
-<li>[1] · integer · 20</li>
-<li>[2] · integer · 100</li>
-<li>[3] · integer · 40</li>
-</ul>
-</details></li>
-<li>/F · integer · 4</li>
-<li><details><summary>/P · reference · 3 0 R</summary>
-<ul>
-<li>/Type · name · /Page</li>
-<li>/Parent · reference · 2 0 R</li>
-<li>/MediaBox · array · [0 0 200 200]</li>
-<li>/Resources · dictionary · &lt;&lt; /XObject &lt;&lt; /Fm1 6 0 R &gt;&gt; &gt;&gt;</li>
-<li>/Contents · reference · 4 0 R</li>
-<li>/Annots · array · [7 0 R]</li>
-</ul>
-</details></li>
-<li>/DA · string · &lt;2f463120313020546620302067&gt;</li>
-<li><details><summary>/AP · dictionary · &lt;&lt; /N 8 0 R &gt;&gt;</summary>
-<ul>
-<li>/N · reference · 8 0 R</li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-<li>/DA · string · &lt;2f463120313020546620302067&gt;</li>
-<li><details><summary>/DR · dictionary · &lt;&lt; /Font &lt;&lt; /F1 5 0 R &gt;&gt; &gt;&gt;</summary>
-<ul>
-<li><details><summary>/Font · dictionary · &lt;&lt; /F1 5 0 R &gt;&gt;</summary>
-<ul>
-<li><details><summary>/F1 · reference · 5 0 R</summary>
-<ul>
-<li>/Type · name · /Font</li>
-<li>/Subtype · name · /Type1</li>
-<li>/BaseFont · name · /Helvetica</li>
-<li>/Encoding · name · /WinAnsiEncoding</li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-</ul>
+<table>
+<tr><th width="196">Key</th><th width="90">Kind</th><th width="260">Value</th></tr>
+<tr><td colspan="3"><table align="right"><tr><td width="160" valign="top">/Size</td><td width="90" valign="top">integer</td><td width="246" valign="top">9</td></tr></table></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="160" valign="top"><b>/Root</b></td><td width="90" valign="top">reference</td><td width="246" valign="top">1 0 R</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="146" valign="top">/Type</td><td width="90" valign="top">name</td><td width="232" valign="top">/Catalog</td></tr></table></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="146" valign="top"><b>/Pages</b></td><td width="90" valign="top">reference</td><td width="232" valign="top">2 0 R</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="132" valign="top">/Type</td><td width="90" valign="top">name</td><td width="218" valign="top">/Pages</td></tr></table></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="132" valign="top"><b>/Kids</b></td><td width="90" valign="top">array</td><td width="218" valign="top">[3 0 R]</td></tr></table></summary><table align="right"><tr><td colspan="3"><details><summary><table align="right"><tr><td width="118" valign="top"><b>[0]</b></td><td width="90" valign="top">reference</td><td width="204" valign="top">3 0 R</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="104" valign="top">/Type</td><td width="90" valign="top">name</td><td width="190" valign="top">/Page</td></tr></table></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="104" valign="top"><b>/Parent</b></td><td width="90" valign="top">reference</td><td width="190" valign="top">2 0 R</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="90" valign="top">/Type</td><td width="90" valign="top">name</td><td width="176" valign="top">/Pages</td></tr><tr><td width="90" valign="top">/Kids</td><td width="90" valign="top">array</td><td width="176" valign="top">[3 0 R]</td></tr><tr><td width="90" valign="top">/Count</td><td width="90" valign="top">integer</td><td width="176" valign="top">1</td></tr></table></td></tr>
+</table></details></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="104" valign="top"><b>/MediaBox</b></td><td width="90" valign="top">array</td><td width="190" valign="top">[0 0 200 200]</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="90" valign="top">[0]</td><td width="90" valign="top">integer</td><td width="176" valign="top">0</td></tr><tr><td width="90" valign="top">[1]</td><td width="90" valign="top">integer</td><td width="176" valign="top">0</td></tr><tr><td width="90" valign="top">[2]</td><td width="90" valign="top">integer</td><td width="176" valign="top">200</td></tr><tr><td width="90" valign="top">[3]</td><td width="90" valign="top">integer</td><td width="176" valign="top">200</td></tr></table></td></tr>
+</table></details></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="104" valign="top"><b>/Resources</b></td><td width="90" valign="top">dictionary</td><td width="190" valign="top">&lt;&lt; /XObject &lt;&lt; /Fm1 6 0 R &gt;&gt; &gt;&gt;</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="90" valign="top">/XObject</td><td width="90" valign="top">dictionary</td><td width="176" valign="top">&lt;&lt; /Fm1 6 0 R &gt;&gt;</td></tr></table></td></tr>
+</table></details></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="104" valign="top"><b>/Contents</b></td><td width="90" valign="top">reference</td><td width="190" valign="top">4 0 R</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="90" valign="top">/Length</td><td width="90" valign="top">integer</td><td width="176" valign="top">30</td></tr></table></td></tr>
+</table></details></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="104" valign="top"><b>/Annots</b></td><td width="90" valign="top">array</td><td width="190" valign="top">[7 0 R]</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="90" valign="top">[0]</td><td width="90" valign="top">reference</td><td width="176" valign="top">7 0 R</td></tr></table></td></tr>
+</table></details></td></tr>
+</table></details></td></tr>
+</table></details></td></tr>
+<tr><td colspan="3"><table align="right"><tr><td width="132" valign="top">/Count</td><td width="90" valign="top">integer</td><td width="218" valign="top">1</td></tr></table></td></tr>
+</table></details></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="146" valign="top"><b>/AcroForm</b></td><td width="90" valign="top">dictionary</td><td width="232" valign="top">&lt;&lt; /Fields [7 0 R] /DA &lt;2f4631203130205&#8203;46620302067&gt; /DR &lt;&lt; /Font &lt;&lt; /F1 5 0 R &gt;&gt; &gt;&gt; &gt;&gt;</td></tr></table></summary><table align="right"><tr><td colspan="3"><details><summary><table align="right"><tr><td width="132" valign="top"><b>/Fields</b></td><td width="90" valign="top">array</td><td width="218" valign="top">[7 0 R]</td></tr></table></summary><table align="right"><tr><td colspan="3"><details><summary><table align="right"><tr><td width="118" valign="top"><b>[0]</b></td><td width="90" valign="top">reference</td><td width="204" valign="top">7 0 R</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="104" valign="top">/Type</td><td width="90" valign="top">name</td><td width="190" valign="top">/Annot</td></tr><tr><td width="104" valign="top">/Subtype</td><td width="90" valign="top">name</td><td width="190" valign="top">/Widget</td></tr><tr><td width="104" valign="top">/FT</td><td width="90" valign="top">name</td><td width="190" valign="top">/Tx</td></tr><tr><td width="104" valign="top">/T</td><td width="90" valign="top">string</td><td width="190" valign="top">&lt;6e616d65&gt;</td></tr><tr><td width="104" valign="top">/V</td><td width="90" valign="top">string</td><td width="190" valign="top">&lt;416e6e&gt;</td></tr></table></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="104" valign="top"><b>/Rect</b></td><td width="90" valign="top">array</td><td width="190" valign="top">[20 20 100 40]</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="90" valign="top">[0]</td><td width="90" valign="top">integer</td><td width="176" valign="top">20</td></tr><tr><td width="90" valign="top">[1]</td><td width="90" valign="top">integer</td><td width="176" valign="top">20</td></tr><tr><td width="90" valign="top">[2]</td><td width="90" valign="top">integer</td><td width="176" valign="top">100</td></tr><tr><td width="90" valign="top">[3]</td><td width="90" valign="top">integer</td><td width="176" valign="top">40</td></tr></table></td></tr>
+</table></details></td></tr>
+<tr><td colspan="3"><table align="right"><tr><td width="104" valign="top">/F</td><td width="90" valign="top">integer</td><td width="190" valign="top">4</td></tr></table></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="104" valign="top"><b>/P</b></td><td width="90" valign="top">reference</td><td width="190" valign="top">3 0 R</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="90" valign="top">/Type</td><td width="90" valign="top">name</td><td width="176" valign="top">/Page</td></tr><tr><td width="90" valign="top">/Parent</td><td width="90" valign="top">reference</td><td width="176" valign="top">2 0 R</td></tr><tr><td width="90" valign="top">/MediaBox</td><td width="90" valign="top">array</td><td width="176" valign="top">[0 0 200 200]</td></tr><tr><td width="90" valign="top">/Resources</td><td width="90" valign="top">dictionary</td><td width="176" valign="top">&lt;&lt; /XObject &lt;&lt; /Fm1 6 0 R &gt;&gt; &gt;&gt;</td></tr><tr><td width="90" valign="top">/Contents</td><td width="90" valign="top">reference</td><td width="176" valign="top">4 0 R</td></tr><tr><td width="90" valign="top">/Annots</td><td width="90" valign="top">array</td><td width="176" valign="top">[7 0 R]</td></tr></table></td></tr>
+</table></details></td></tr>
+<tr><td colspan="3"><table align="right"><tr><td width="104" valign="top">/DA</td><td width="90" valign="top">string</td><td width="190" valign="top">&lt;2f4631203130205&#8203;46620302067&gt;</td></tr></table></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="104" valign="top"><b>/AP</b></td><td width="90" valign="top">dictionary</td><td width="190" valign="top">&lt;&lt; /N 8 0 R &gt;&gt;</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="90" valign="top">/N</td><td width="90" valign="top">reference</td><td width="176" valign="top">8 0 R</td></tr></table></td></tr>
+</table></details></td></tr>
+</table></details></td></tr>
+</table></details></td></tr>
+<tr><td colspan="3"><table align="right"><tr><td width="132" valign="top">/DA</td><td width="90" valign="top">string</td><td width="218" valign="top">&lt;2f4631203130205&#8203;46620302067&gt;</td></tr></table></td></tr>
+<tr><td colspan="3"><details><summary><table align="right"><tr><td width="132" valign="top"><b>/DR</b></td><td width="90" valign="top">dictionary</td><td width="218" valign="top">&lt;&lt; /Font &lt;&lt; /F1 5 0 R &gt;&gt; &gt;&gt;</td></tr></table></summary><table align="right"><tr><td colspan="3"><details><summary><table align="right"><tr><td width="118" valign="top"><b>/Font</b></td><td width="90" valign="top">dictionary</td><td width="204" valign="top">&lt;&lt; /F1 5 0 R &gt;&gt;</td></tr></table></summary><table align="right"><tr><td colspan="3"><details><summary><table align="right"><tr><td width="104" valign="top"><b>/F1</b></td><td width="90" valign="top">reference</td><td width="190" valign="top">5 0 R</td></tr></table></summary><table align="right"><tr><td colspan="3"><table align="right"><tr><td width="90" valign="top">/Type</td><td width="90" valign="top">name</td><td width="176" valign="top">/Font</td></tr><tr><td width="90" valign="top">/Subtype</td><td width="90" valign="top">name</td><td width="176" valign="top">/Type1</td></tr><tr><td width="90" valign="top">/BaseFont</td><td width="90" valign="top">name</td><td width="176" valign="top">/Helvetica</td></tr><tr><td width="90" valign="top">/Encoding</td><td width="90" valign="top">name</td><td width="176" valign="top">/WinAnsiEncoding</td></tr></table></td></tr>
+</table></details></td></tr>
+</table></details></td></tr>
+</table></details></td></tr>
+</table></details></td></tr>
+</table></details></td></tr>
+</table>
 
 *Not all nodes are shown.*
 
